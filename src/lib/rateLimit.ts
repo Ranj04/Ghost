@@ -39,14 +39,20 @@ export function createRateLimiter({
     check(key: string): RateLimitResult {
       const currentTime = now();
 
-      for (const [trackedKey, entry] of entries) {
-        if (entry.resetAt <= currentTime) {
-          entries.delete(trackedKey);
-        }
+      let entry = entries.get(key);
+      if (entry && entry.resetAt <= currentTime) {
+        entries.delete(key);
+        entry = undefined;
       }
 
-      let entry = entries.get(key);
       if (!entry) {
+        if (entries.size >= maxKeys) {
+          // Sweep expired keys only when the map is full, so a normal check
+          // stays O(1) instead of scanning every tracked key.
+          for (const [trackedKey, tracked] of entries) {
+            if (tracked.resetAt <= currentTime) entries.delete(trackedKey);
+          }
+        }
         if (entries.size >= maxKeys) {
           const oldestKey = entries.keys().next().value;
           if (oldestKey !== undefined) entries.delete(oldestKey);
