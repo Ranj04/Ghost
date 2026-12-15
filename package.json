@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test": "vitest run && tsx src/lib/__verify__/checkAnalysis.ts && node src/lib/finchip/ghost-shot-coach/validate-package.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.6.0",
@@ -36,6 +37,11 @@
     "eslint": "^9",
     "eslint-config-next": "16.2.9",
     "tailwindcss": "^4",
-    "typescript": "^5"
+    "tsx": "^4.23.16",
+    "typescript": "^5",
+    "vitest": "^4.1.12"
+  },
+  "engines": {
+    "node": ">=20.9.0"
   }
 }
