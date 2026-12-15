@@ -10,9 +10,15 @@
  */
 import { z } from "zod";
 
+export const MAX_CAPTURE_FRAMES = 600;
+export const MAX_KEYPOINTS_PER_FRAME = 64;
+export const MAX_CAPTURE_ID_LENGTH = 128;
+export const MAX_KEYPOINT_NAME_LENGTH = 64;
+export const MAX_CAPTURE_FPS = 240;
+
 /** A single tracked body landmark in image-normalized coordinates (0..1). */
 export const KeypointSchema = z.object({
-  name: z.string(),
+  name: z.string().max(MAX_KEYPOINT_NAME_LENGTH),
   x: z.number(),
   y: z.number(),
   z: z.number().optional(),
@@ -23,7 +29,7 @@ export type Keypoint = z.infer<typeof KeypointSchema>;
 /** One frame of pose: a timestamp (ms) and the landmarks detected in it. */
 export const PoseFrameSchema = z.object({
   t: z.number(),
-  keypoints: z.array(KeypointSchema),
+  keypoints: z.array(KeypointSchema).max(MAX_KEYPOINTS_PER_FRAME),
 });
 export type PoseFrame = z.infer<typeof PoseFrameSchema>;
 
@@ -33,9 +39,9 @@ export type View = z.infer<typeof ViewSchema>;
 
 /** A full captured shot: the raw pose sequence plus capture metadata. */
 export const ShotCaptureSchema = z.object({
-  id: z.string(),
-  frames: z.array(PoseFrameSchema),
-  fps: z.number(),
+  id: z.string().max(MAX_CAPTURE_ID_LENGTH),
+  frames: z.array(PoseFrameSchema).max(MAX_CAPTURE_FRAMES),
+  fps: z.number().finite().positive().max(MAX_CAPTURE_FPS),
   view: ViewSchema,
 });
 export type ShotCapture = z.infer<typeof ShotCaptureSchema>;
