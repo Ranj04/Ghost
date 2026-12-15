@@ -10,7 +10,7 @@ Record a few seconds of yourself shooting. Ghost runs pose tracking right in the
 
 From there it doesn't just say "fix your elbow." It searches for a drill that targets *that* flaw, hands you the steps with a source you can go read, and writes a short, specific note grounded in your actual numbers. Every session gets saved, so over a week you can see whether that elbow flare is actually going away or whether you've just been nodding along.
 
-There's also a head-to-head mode: two people each take a shot, same scoring, higher score wins, with a small stake that settles between them. Friendly trash talk, now with a leaderboard.
+There's also a head-to-head mode: two people each take a shot, same scoring, higher score wins, with a small stake on the line. For now the stake settlement is simulated: Ghost checks the Kite testnet's payment terms and issues a receipt, but no on-chain transaction is sent. Friendly trash talk, now with a leaderboard.
 
 ## How it works
 
@@ -32,13 +32,13 @@ We split the sponsor tools by the job each one is actually good at, rather than 
 - **Tavily** — pulls the supporting biomechanics/technique sources behind the drill.
 - **Nebius (Token Factory)** — generates the personalized coaching note from the retrieved sources via an OpenAI-compatible endpoint. Retrieval finds the facts; Nebius writes them up.
 - **InsForge** — auth, session storage, and the progress history.
-- **Kite** — identity and the on-chain stake settlement for the PvP form battles (testnet).
+- **Kite** — the PvP form battles check the Kite testnet's x402 payment terms; stake settlement is simulated for now (no on-chain transaction).
 - **FinChip** — packages the coaching capability as a shareable skill asset.
 - **Next.js + Tailwind + shadcn/ui** — the app itself, deployed on Vercel.
 
 ## Run it locally
 
-You'll need Node 18+ and a webcam.
+You'll need Node 20.9+ (Next.js 16's minimum) and a webcam.
 
 ```bash
 git clone <your-repo-url> ghost
@@ -50,20 +50,30 @@ npm run dev
 
 Open `http://localhost:3000` and allow camera access.
 
-The keys you'll need in `.env.local`:
+`.env.local.example` lists every variable the code reads. All of them are optional for local dev:
 
 ```
-YOUDOTCOM_API_KEY=      # drill retrieval
-TAVILY_API_KEY=         # supporting sources
-NEBIUS_API_KEY=         # coaching generation
-INSFORGE_API_KEY=       # auth + storage (plus any project/url vars InsForge gives you)
-KITE_RPC_URL=           # testnet RPC
-KITE_FACILITATOR_URL=   # x402 facilitator
-KITE_WALLET_KEY=        # testnet wallet (burner only — never a real key)
-FINCHIP_API_KEY=        # submission packaging
+YOUDOTCOM_API_KEY=              # drill retrieval
+TAVILY_API_KEY=                 # supporting sources
+NEBIUS_API_KEY=                 # coaching generation
+NEBIUS_BASE_URL=                # optional, defaults to the Token Factory endpoint
+NEBIUS_MODEL=                   # optional, defaults to meta-llama/Llama-3.3-70B-Instruct
+NEXT_PUBLIC_INSFORGE_URL=       # auth + storage
+NEXT_PUBLIC_INSFORGE_ANON_KEY=  # auth + storage (public anon key)
+NEXT_PUBLIC_APP_URL=            # optional, used in auth redirect links; defaults to http://localhost:3000
 ```
 
-You can run most of the app with just the You.com, Tavily, Nebius, and InsForge keys. The PvP/Kite flow is optional and self-contained.
+Without the You.com, Tavily or Nebius keys, coaching falls back to curated drills and a template note. Without the InsForge values, sign-in and saved history are turned off. The PvP/Kite flow needs no keys: it uses hard-coded testnet endpoints.
+
+The example file also keeps a commented-out block of variables the code doesn't read yet (`INSFORGE_API_KEY`, `INSFORGE_API_BASE_URL`, `KITE_RPC_URL`, `KITE_FACILITATOR_URL`, `KITE_WALLET_KEY`, `FINCHIP_API_KEY`), held for planned work.
+
+Checks:
+
+```bash
+npm run lint
+npm test        # vitest unit tests, the analysis verify harness, and the FinChip package validator
+npm run build
+```
 
 ## What's honest about this
 
@@ -73,7 +83,7 @@ Ghost gives you **directional** feedback — "your elbow's flaring out, your rel
 
 The reference "ghost" is a curated exemplar of clean form, not the One True Shot — good form varies with height and build, and we treat it as a reference, not gospel.
 
-And the PvP stakes settle on a **testnet** with faucet tokens. It's a skill-based form battle for the demo, not real-money anything.
+And the PvP stakes are **simulated** against the Kite testnet; no tokens move on-chain. It's a skill-based form battle for the demo, not real-money anything.
 
 None of that is the product apologizing for itself. It's the part we were careful about, and the part we'd defend.
 
