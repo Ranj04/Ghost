@@ -6,6 +6,8 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 
+import { safeNextPath } from "@/lib/safeNextPath";
+
 export interface AuthActionState {
   message?: string;
   error?: string;
@@ -231,12 +233,6 @@ export async function signOut() {
   }
 
   redirect("/");
-}
-
-function safeNextPath(nextPath?: string) {
-  return nextPath?.startsWith("/") && !nextPath.startsWith("//")
-    ? nextPath
-    : "/capture";
 }
 
 function getAppUrl() {
