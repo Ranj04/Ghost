@@ -40,8 +40,15 @@ export function ResultsClient() {
     const capture = live ?? mockShotCapture;
 
     analyzeAndCoach(capture)
-      .then(({ analysis, coaching }) =>
-        setState({ phase: "ready", analysis, coaching, live: Boolean(live) }),
+      .then((result) =>
+        result.ok
+          ? setState({
+              phase: "ready",
+              analysis: result.analysis,
+              coaching: result.coaching,
+              live: Boolean(live),
+            })
+          : setState({ phase: "error", message: result.error }),
       )
       .catch((caught) =>
         setState({
